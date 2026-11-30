@@ -2,6 +2,10 @@
 # downloads on a draft release of the tag, for the maintainer to check and
 # publish. Started by pushing a tag euro-office-*, or by hand (then the
 # downloads are only kept as artifacts of the run for a week).
+#
+# Only the jobs that make the release and put the files on it can write to
+# the repository: the builds run npm packages of Euro-Office's, which get no
+# key. The actions are fixed by their commits.
 name: Euro-Office downloads
 
 on:
@@ -10,17 +14,19 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   release:
     if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write
     steps:
-      - uses: actions/checkout@v4
       - name: Make the draft release
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 ||
             gh release create "$GITHUB_REF_NAME" --draft --title "$GITHUB_REF_NAME" \
@@ -38,11 +44,13 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: '3.13'
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '24'
       # The app, the deb's tree and the Flatpak's build fill the runner's
@@ -66,16 +74,40 @@ jobs:
       - run: python build.py build --target euro-office
       - run: python build.py install --target euro-office
       - run: python build.py package --target euro-office
-      - uses: actions/upload-artifact@v4
-        # What was made before a failure too, to look at
-        if: ${{ !cancelled() }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: ja-office-${{ matrix.os }}
           path: dist/*
           retention-days: 7
           compression-level: 0
-      - name: Put the download on the draft release
-        if: startsWith(github.ref, 'refs/tags/')
+          # A job run again puts its files in place of those of the first try
+          overwrite: true
+      # What was made before a failure, to look at; not for the release
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: ${{ failure() }}
+        with:
+          name: failed-ja-office-${{ matrix.os }}
+          path: dist/*
+          retention-days: 7
+          compression-level: 0
+          overwrite: true
+
+  # The downloads of the builds that went through, put on the draft release
+  # by a job that runs none of their code
+  publish:
+    needs: package
+    if: ${{ startsWith(github.ref, 'refs/tags/') && !cancelled() }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: ja-office-*
+          path: dist
+          merge-multiple: true
+      - name: Put the downloads on the draft release
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: gh release upload "$GITHUB_REF_NAME" dist/* --clobber
