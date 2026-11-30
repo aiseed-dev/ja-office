@@ -24,7 +24,9 @@ They now count the bytes of code page 932 (18.17.7.192, 18.17.7.194):
 ASCII and half-width katakana take one byte, other characters two. Half
 of a two-byte character at a cut becomes a space, as LibreOffice does.
 
-VALUE reads full-width digits and signs (VALUE("１２３") = 123).
+VALUE reads full-width digits and signs (VALUE("１２３") = 123), and
+the yen sign as ￥ or \ too (VALUE("￥１２３") = VALUE("\123") = 123), as
+Excel for Windows in Japanese does.
 
 Five expectations in the ASC tests recorded the old output, such as
 ASC("デジタル") = デジタル and a control character for U+FFEF; they now
@@ -32,9 +34,9 @@ expect the converted text.
 
 Assisted-by: ClaudeCode:claude-opus-5-5
 ---
- .../FormulaObjects/textanddataFunctions.js    | 310 ++++++++++++++++--
- .../formula-tests/textAndDataTests.js         |  52 ++-
- 2 files changed, 328 insertions(+), 34 deletions(-)
+ .../FormulaObjects/textanddataFunctions.js    | 312 ++++++++++++++++--
+ .../formula-tests/textAndDataTests.js         |  59 +++-
+ 2 files changed, 337 insertions(+), 34 deletions(-)
 
 diff --git a/cell/model/FormulaObjects/textanddataFunctions.js b/cell/model/FormulaObjects/textanddataFunctions.js
 index 2a9e1c4..7e8a9d0 100644
@@ -419,13 +421,15 @@ index 2a9e1c4..7e8a9d0 100644
  
  	/**
  	 * @constructor
-@@ -3574,6 +3826,10 @@ function (window, undefined) {
+@@ -3574,6 +3826,12 @@ function (window, undefined) {
  		}
  
  		var res = g_oFormatParser.parse(arg0.getValue());
 +		if (!res) {
-+			// Full-width digits and signs, as Japanese text often has them
-+			res = g_oFormatParser.parse(toHalfWidth(arg0.getValue()).trim());
++			// Full-width digits and signs, as Japanese text often has them, and
++			// the yen sign as \ (what Japanese fonts show as ¥, and what
++			// toHalfWidth makes of ￥), which Excel reads as currency too
++			res = g_oFormatParser.parse(toHalfWidth(arg0.getValue()).replace(/\\/g, '\u00A5').trim());
 +		}
  
  		if (res) {
@@ -489,7 +493,7 @@ index bd8389b..383b8ce 100644
  		// Case #5: String. Only full-width special characters.
  		oParser = new parserFormula('ASC("！＠＃＄％＾＆＊（）＿＋")', 'A2', ws);
  		assert.ok(oParser.parse(), 'Test: Formula ASC("！＠＃＄％＾＆＊（）＿＋") is parsed.');
-@@ -1142,6 +1142,44 @@ $(function () {
+@@ -1142,6 +1142,51 @@ $(function () {
  
  	});
  
@@ -523,6 +527,13 @@ index bd8389b..383b8ce 100644
 +			['SEARCHB("I","aあi")', 4],
 +			['VALUE("１２３")', 123],
 +			['VALUE("１，２３４．５")', 1234.5],
++			// The yen sign as ￥ and \ too, as Excel for Windows in Japanese reads it
++			['VALUE("￥１２３")', 123],
++			['VALUE("￥123")', 123],
++			['VALUE("\\123")', 123],
++			['VALUE("\\1,234")', 1234],
++			['VALUE("￥１，２３４")', 1234],
++			['VALUE("¥123")', 123],
 +		];
 +		for (let i = 0; i < cases.length; i++) {
 +			oParser = new parserFormula(cases[i][0], 'A2', ws);

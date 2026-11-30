@@ -21,15 +21,16 @@ DATEVALUE reads it.
 PHONETIC(reference) gives the furigana of the cells. The editor does
 not keep furigana, so it gives the text of the cells as Excel does for
 cells without furigana: hiragana and half-width katakana become
-katakana.
+katakana. Text longer than a cell holds (32767 characters) is #VALUE!,
+as in CONCAT.
 
 YEN is the Japanese name of DOLLAR (formula-lang/ja.json); files keep
 DOLLAR. In the Japanese locale it now shows whole yen by default and
 the minus after the yen sign (¥1,235, ¥-1,234.57), as Excel does.
 ---
- .../FormulaObjects/textanddataFunctions.js    | 136 +++++++++++++++++-
- .../formula-tests/textAndDataTests.js         |  53 +++++++
- 2 files changed, 187 insertions(+), 2 deletions(-)
+ .../FormulaObjects/textanddataFunctions.js    | 140 +++++++++++++++++-
+ .../formula-tests/textAndDataTests.js         |  59 ++++++++
+ 2 files changed, 197 insertions(+), 2 deletions(-)
 
 diff --git a/cell/model/FormulaObjects/textanddataFunctions.js b/cell/model/FormulaObjects/textanddataFunctions.js
 index 7e8a9d0..58ccfa5 100644
@@ -70,7 +71,7 @@ index 7e8a9d0..58ccfa5 100644
  		if (!format) {
  			format = "$#,##0" + cNull + ";($#,##0" + cNull + ")";
  		}
-@@ -4065,6 +4073,130 @@ function (window, undefined) {
+@@ -4065,6 +4073,134 @@ function (window, undefined) {
  		return res && res.isValidArray() ? res : new cError(cErrorType.not_available);
  	};
  
@@ -98,6 +99,10 @@ index 7e8a9d0..58ccfa5 100644
 +				}
 +				if (values[i] instanceof cString) {
 +					res += toKatakana(values[i].getValue());
++					// The longest text a cell holds, as in CONCAT
++					if (res.length > 32767) {
++						return new cError(cErrorType.wrong_value_type);
++					}
 +				}
 +			}
 +			return new cString(res);
@@ -205,7 +210,7 @@ diff --git a/tests/cell/spreadsheet-calculation/formula-tests/textAndDataTests.j
 index 383b8ce..5d05206 100644
 --- a/tests/cell/spreadsheet-calculation/formula-tests/textAndDataTests.js
 +++ b/tests/cell/spreadsheet-calculation/formula-tests/textAndDataTests.js
-@@ -1180,6 +1180,59 @@ $(function () {
+@@ -1180,6 +1180,65 @@ $(function () {
  		}
  	});
  
@@ -259,6 +264,12 @@ index 383b8ce..5d05206 100644
 +			assert.ok(oParser.parse(), 'Test: Formula ' + cases[i][0] + ' is parsed.');
 +			assert.strictEqual(oParser.calculate().getValue(), cases[i][1], 'Test: ' + cases[i][0]);
 +		}
++		// No text longer than a cell holds, as in CONCAT
++		ws.getRange2("Z506").setValue("あ".repeat(20000));
++		ws.getRange2("Z507").setValue("い".repeat(20000));
++		oParser = new parserFormula('PHONETIC(Z506:Z507)', 'A2', ws);
++		assert.ok(oParser.parse(), 'Test: Formula PHONETIC(Z506:Z507) is parsed.');
++		assert.strictEqual(oParser.calculate().getValue(), '#VALUE!', 'Test: PHONETIC of 40000 characters');
 +		window["Asc"]["editor"].asc_setLocale(1033);
 +	});
 +

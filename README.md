@@ -18,7 +18,7 @@ Euro-Office と ONLYOFFICE(Ascensio System SIA)のどちらとも関係のない
 | ファイル | 使う所 |
 |---|---|
 | `ja-office-9.3.8-linux-x86_64.flatpak`(`-linux-aarch64`) | Flatpak の使える Linux |
-| `ja-office_9.3.8-0+ja<日付>_amd64.deb`(`_arm64.deb`) | Ubuntu、Debian |
+| `ja-office_9.3.8-0+ja<日付>.<番号>_amd64.deb`(`_arm64.deb`) | Ubuntu、Debian |
 | `ja-office-9.3.8-linux-x86_64.tar.xz`(`-linux-aarch64`) | ほかの Linux |
 | `ja-office-9.3.8-windows-x64.zip`(`-windows-arm64`) | Windows |
 | `ja-office-9.3.8-macos-arm64.zip` | Mac(Apple シリコン) |
@@ -97,6 +97,7 @@ Euro-Office と ONLYOFFICE(Ascensio System SIA)のどちらとも関係のない
 | `LENB("あいう")` | 3 | 6 |
 | `LEFTB("あいう",2)` | あい | あ |
 | `VALUE("１２３")` | #VALUE! | 123 |
+| `VALUE("￥１，２３４")` | #VALUE! | 1234 |
 | `NUMBERSTRING(1234,1)` | #NAME? | 千二百三十四 |
 | `NUMBERSTRING(1234,2)` | #NAME? | 壱阡弐百参拾四 |
 | `NUMBERSTRING(1234,3)` | #NAME? | 一二三四 |
@@ -108,7 +109,7 @@ Euro-Office と ONLYOFFICE(Ascensio System SIA)のどちらとも関係のない
 - ASC と JIS は、英数字・記号・スペース・片仮名の全角と半角を変えます。濁点の付いた字は、全角の 1 字と半角の 2 字(ガ、ｶﾞ)で変わります。
 - LENB・LEFTB・RIGHTB・MIDB・REPLACEB・FINDB・SEARCHB は、日本語の文字コード(シフト JIS)のバイトで数えます。
   英数字と半角の片仮名は 1 バイト、ほかの字は 2 バイトです。2 バイトの字の途中で切れるときは、その半分をスペースにします。
-- VALUE は、全角の数字と記号も読みます。
+- VALUE は、全角の数字と記号も読みます。円の記号(￥、\)の付いた数も、Excel と同じく読みます。
 - NUMBERSTRING は、数を整数に丸めて漢数字にします。2 番目の引数の 1 は「千二百三十四」、2 は「壱阡弐百参拾四」、3 は「一二三四」です。
   表示形式の `[DBNum1]` と `[DBNum2]` と同じ字を使います。
 - DATESTRING は、日付を「令和08年10月06日」の形の和暦にします。
@@ -116,6 +117,7 @@ Euro-Office と ONLYOFFICE(Ascensio System SIA)のどちらとも関係のない
   2 番目の引数は小数の桁数で、省くと 0 です。負の数は「¥-1,235」です。
 - PHONETIC は、セルのふりがなを返す関数です。ふりがなは読み込まれないので、セルの文字列を返します。
   Excel と同じく、平仮名と半角の片仮名は全角の片仮名にします。Excel も、ふりがなの無いセルではこうします。
+  つないだ文字列が 32,767 字(セルに入る長さ)を超えると、CONCAT と同じく #VALUE! にします。
 - JIS は、文書の中では DBCS という名前です。公式の版は JIS の名前で保存していたので、Excel では `#NAME?` になりました。
   Excel の文書の DBCS も、公式の版では `#NAME?` でした。今は、文書の中は DBCS で、画面では JIS です。
 - これらの関数の答えは、Windows の Excel(日本語)で確かめました。
@@ -171,6 +173,7 @@ Word は、漢字・かなと英字・数字の間を少し空けます(「日�
 
 - 漢字・かなと、英字・数字が隣り合うところで、前の字の後ろを文字の大きさの 4 分の 1 空けます(四分アキ)。
 - 空白、約物(「」、。など)、全角の英数字の隣は空けません。
+- 表計算の図形やグラフの文字は空けません。Excel が空けないためです(Windows の Excel で確かめました)。
 
 ### 綴りの確かめ(文書)
 
@@ -408,7 +411,7 @@ ja-office; the title and logo inside the app are still Euro-Office's.
   written in kanji (令和元年5月1日), as in Excel.
 - ASC and JIS convert full-width and half-width ASCII, spaces and katakana (ASC("エクセル") = ｴｸｾﾙ,
   JIS("ｴｸｾﾙ") = エクセル). LENB, LEFTB, RIGHTB, MIDB, REPLACEB, FINDB and SEARCHB count the bytes of
-  code page 932 (LENB("あいう") = 6). VALUE reads full-width digits.
+  code page 932 (LENB("あいう") = 6). VALUE reads full-width digits and the yen sign (￥ or \), as Excel does.
 - `[DBNum1]`, `[DBNum2]` and `[DBNum3]` show numbers and dates in Japanese numerals as Excel does in the
   Japanese locale (ECMA-376 does not define them): with General by place value (1234 = 千二百三十四,
   壱阡弐百参拾四 or 千２百３十４), with other number formats digit by digit (一,二三四), and in dates
@@ -425,6 +428,7 @@ ja-office; the title and logo inside the app are still Euro-Office's.
 - A quarter of the font size stands between kanji or kana and Latin letters or digits, as Word's
   `w:autoSpaceDE` and `w:autoSpaceDN` add space there; none next to spaces, punctuation or full-width forms.
   The setting does not reach sdkjs, so a paragraph that turns it off gets the space too.
+  Text in shapes and charts of spreadsheets gets none, as in Excel.
 - NUMBERSTRING, DATESTRING and PHONETIC of Japanese Excel work (they gave #NAME?):
   NUMBERSTRING(1234,1) = 千二百三十四 (2: 壱阡弐百参拾四, 3: 一二三四), DATESTRING("2026/10/6") = 令和08年10月06日.
   The converter drops furigana, so PHONETIC gives the text of the cells as Excel does for cells without furigana,

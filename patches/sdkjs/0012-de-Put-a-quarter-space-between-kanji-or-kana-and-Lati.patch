@@ -24,12 +24,15 @@ The binary has no such setting, so the space is there even where a
 paragraph turns it off. The quarter is the space of JIS X 4051; the
 spec leaves the amount to the application.
 
+The spreadsheet editor shapes the text of shapes and charts with the
+same code, but Excel puts no such space there, so it has none.
+
 Assisted-by: ClaudeCode:claude-opus-5-5
 ---
- .../paragraph/paragraph-lines.js              | 23 ++++++++++
+ .../paragraph/paragraph-lines.js              | 23 +++++++++
  word/Editor/Paragraph/RunContent/Text.js      | 19 +++++++-
- word/Editor/Paragraph/TextShaper.js           | 45 +++++++++++++++++++
- 3 files changed, 86 insertions(+), 1 deletion(-)
+ word/Editor/Paragraph/TextShaper.js           | 47 +++++++++++++++++++
+ 3 files changed, 88 insertions(+), 1 deletion(-)
 
 diff --git a/tests/word/document-calculation/paragraph/paragraph-lines.js b/tests/word/document-calculation/paragraph/paragraph-lines.js
 index 92f7555..b4faf26 100644
@@ -164,11 +167,13 @@ index e677a71..31d2354 100644
  	/**
  	 *
  	 * @constructor
-@@ -127,6 +171,7 @@
+@@ -127,6 +171,9 @@
  			oThis.HandleRun(oRun, nStartPos, nEndPos);
  		});
  		this.FlushWord();
-+		addAutoSpace(oParagraph);
++		// Not in spreadsheets: Excel puts no such space in text boxes and charts
++		if (!(Asc.editor && AscCommon.c_oEditorId.Spreadsheet === Asc.editor.editorId))
++			addAutoSpace(oParagraph);
  	};
  	CParagraphTextShaper.prototype.ShapeRange = function(oParagraph, oStart, oEnd, isTemporary)
  	{
