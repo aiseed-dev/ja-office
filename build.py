@@ -126,7 +126,7 @@ package packs the installed Euro-Office into dist/ for download:
 ja-office-<version>-<platform>.tar.xz on Linux (with a
 launcher, ja-office, as the package's usr/bin one), .zip on Windows and
 a zip of the app on a Mac (signed again ad hoc, as for install). On Linux it
-also makes ja-office_<version>-0+ja<date>_<arch>.deb: the
+also makes ja-office_<version>-0+ja<date>[.<n>]_<arch>.deb (n of the tag ja.n): the
 official deb with the files install changes put in, and its control renamed
 to conflict with and replace the official package (the same paths, so its
 launcher, menu entry and file types stay; the menu entry is named ja-office), and
@@ -148,6 +148,7 @@ import json
 import os
 import pathlib
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -187,6 +188,17 @@ if EURO:
             "web-apps": "f8d4506c130d06f9939dee66f939e0e5bce13b99",
             "sdkjs-forms": "5c2f5a010dae3581adda34d9bab20b1903c94081"}
     RELEASE = f"{GITHUB}/DesktopEditors/releases/download/v{VERSION}"
+    # The sha256 of the release files, as GitHub lists them for v9.3.8: a
+    # file changed on the release after that is not used
+    SHA256 = {
+        "euro-office-euro-office-9.3.8-0-x86_64.tar.xz": "b497a4d3e2e69ef03f63d6a3521af51f869921fbe2fc49cb5b3b1f59e4cf520d",
+        "euro-office-euro-office-9.3.8-0-aarch64.tar.xz": "a90be64336421ce447cd75a3551e23d6ce8b7c9a67c12fd4cdec7e3941854d73",
+        "euro-office-euro-office_9.3.8-0_amd64.deb": "1816c4cd5d5806b757468c3dc57ec76c23acd1ea0852d441e50d6a549d217da1",
+        "euro-office-euro-office_9.3.8-0_arm64.deb": "6b1eb3cfa0f35b31312b64cac4e56eea8c4cfce5d0349ce2888813fccfa08836",
+        "Euro-Office-DesktopEditors-9.3.8-0-windows-x64.zip": "abb6c881cd3ecc8e4bb4bb32e8b633dd11baf95bb285804ac318773959bd7a55",
+        "Euro-Office-DesktopEditors-9.3.8-0-windows-arm64.zip": "63140af2199c1cc94579540448c9fd41a1fe1c5f93e2b28388b313a08d6077d9",
+        "Euro-Office-DesktopEditors-9.3.8-0-macos-arm64.dmg": "a98cbc6927f7adb94697d9ed2c3a18695eab97a0da860d289f80715ce0e596b5",
+    }
     if MAC:
         PACKAGE_URL = f"{RELEASE}/Euro-Office-DesktopEditors-{VERSION}-0-macos-arm64.dmg"
     elif WIN:
@@ -200,6 +212,8 @@ else:
     VERSION = "9.4.0"
     GITHUB = "https://github.com/ONLYOFFICE"
     REFS = {"sdkjs": "v9.4.0.129", "web-apps": "v9.4.0.129"}
+    # Not checked: this target is for trying the patches, not for downloads
+    SHA256 = {}
     RELEASE = f"{GITHUB}/DesktopEditors/releases/download/v{VERSION}"
     if MAC:
         PACKAGE_URL = f"{RELEASE}/ONLYOFFICE-{'arm' if platform.machine() == 'arm64' else 'x86_64'}.dmg"
@@ -344,6 +358,15 @@ def download(url: str) -> pathlib.Path:
         part = archive.with_suffix(archive.suffix + ".part")
         urllib.request.urlretrieve(url, part)
         part.rename(archive)
+    want = SHA256.get(archive.name)
+    if want:
+        h = hashlib.sha256()
+        with archive.open("rb") as f:
+            while chunk := f.read(1 << 20):
+                h.update(chunk)
+        if h.hexdigest() != want:
+            archive.unlink()
+            sys.exit(f"{archive.name} is not the release file it should be (sha256 {h.hexdigest()}): removed")
     return archive
 
 
@@ -723,7 +746,12 @@ def deb() -> pathlib.Path:
     (tree / "DEBIAN/md5sums").write_text("\n".join(sums) + "\n")
     # Our own name, in place of the official package, which it replaces
     # (and of ja-office-fixes-euro-office, as it was called before)
+    # The date, and the number of the tag (ja.N) on GitHub, so a second
+    # release on a day is newer too; still above the date-only ones before
     version = f"{VERSION}-0+ja{time.strftime('%Y%m%d')}"
+    tag = re.search(r"-ja\.(\d+)$", os.environ.get("GITHUB_REF_NAME", ""))
+    if tag:
+        version += f".{tag[1]}"
     fields = {"Package": DEB_NAME, "Version": version,
               "Maintainer": "ja-office <aiseed-dev@users.noreply.github.com>",
               "Installed-Size": str(size // 1024),
