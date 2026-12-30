@@ -14,7 +14,7 @@
     python3 build.py package   # pack the installed app for download into dist/
                                # (see "Downloads" below)
 
-Each command works on Euro-Office 9.3.8 (Linux, Mac or Windows), in
+Each command works on Euro-Office 9.3.10 (Linux, Mac or Windows), in
 work/euro-office/; see "Euro-Office" below. With --target onlyoffice, it
 works on ONLYOFFICE Desktop Editors 9.4.0 (Linux or Mac) instead, in work/,
 as described first here (it was the default before 2026-11-04).
@@ -82,16 +82,16 @@ presentation editor is the official one.
 
 ## Euro-Office
 
-Euro-Office 9.3.8 is built from the commits its DesktopEditors tag v9.3.8
+Euro-Office 9.3.10 is built from the commits its DesktopEditors tag v9.3.10
 names (REFS). Everything goes into work/euro-office/:
 
 * sdkjs, web-apps and sdkjs-forms at those commits, fetched with --depth 1,
   and the npm packages of the sdkjs and web-apps builds (about 115 MB)
-* desktop: on Linux, the official package (euro-office-euro-office-9.3.8-0-x86_64.tar.xz,
+* desktop: on Linux, the official package (euro-office-euro-office-9.3.10-0-x86_64.tar.xz,
   about 480 MB) unpacked; the app is in desktop/opt/euro-office/euro-office.
-  On Windows, the official zip (Euro-Office-DesktopEditors-9.3.8-0-windows-x64.zip,
+  On Windows, the official zip (Euro-Office-DesktopEditors-9.3.10-0-windows-x64.zip,
   about 770 MB) unpacked into desktop/Euro-Office, the folder the installer makes.
-  On a Mac, the app of Euro-Office-DesktopEditors-9.3.8-0-macos-arm64.dmg (about
+  On a Mac, the app of Euro-Office-DesktopEditors-9.3.10-0-macos-arm64.dmg (about
   690 MB) goes into ~/Applications/Office (Euro-Office).app, as for ONLYOFFICE;
   there is no Euro-Office for Intel Macs. When VERSION goes up, fetch finds no
   download of the new release in work/euro-office/ and unpacks it in place of
@@ -119,6 +119,9 @@ commits in REFS are fixed, so the result is always the same.
   through with Git for Windows, Python 3.13 and Node.js 24, and the patched
   app showed the patched line breaks and functions. The Mac steps have not
   been run on a real Mac yet.
+
+* Since 9.3.9 the official Windows and Mac apps update themselves to the
+  official release, which has no patches. fetch turns that off (no_updates()).
 
 ## Downloads
 
@@ -181,23 +184,25 @@ if EURO and MAC and not ARM:
 
 ROOT = pathlib.Path(__file__).resolve().parent
 if EURO:
-    # The desktop release and the commits its tag v9.3.8 names
-    VERSION = "9.3.8"
+    # The desktop release and the commits its tag v9.3.10 names
+    VERSION = "9.3.10"
     GITHUB = "https://github.com/Euro-Office"
-    REFS = {"sdkjs": "a1b8cac5d1bc575a0a28d8628d4bd30757b1e908",
-            "web-apps": "f8d4506c130d06f9939dee66f939e0e5bce13b99",
+    REFS = {"sdkjs": "b1c27ea570055b409fe032f4b8a6548fc76e5b90",
+            "web-apps": "b5346953a64173ba9236f44457c2e4e4a4c3e67c",
             "sdkjs-forms": "5c2f5a010dae3581adda34d9bab20b1903c94081"}
     RELEASE = f"{GITHUB}/DesktopEditors/releases/download/v{VERSION}"
-    # The sha256 of the release files, as GitHub lists them for v9.3.8: a
+    # The key editors.exe checks updates with (see no_updates())
+    UPDATE_KEY = b"eFs0PajkIVirEpwuPs6W0KwkGVeAjHFbqdfEXJV20WA="
+    # The sha256 of the release files, as GitHub lists them for v9.3.10: a
     # file changed on the release after that is not used
     SHA256 = {
-        "euro-office-euro-office-9.3.8-0-x86_64.tar.xz": "b497a4d3e2e69ef03f63d6a3521af51f869921fbe2fc49cb5b3b1f59e4cf520d",
-        "euro-office-euro-office-9.3.8-0-aarch64.tar.xz": "a90be64336421ce447cd75a3551e23d6ce8b7c9a67c12fd4cdec7e3941854d73",
-        "euro-office-euro-office_9.3.8-0_amd64.deb": "1816c4cd5d5806b757468c3dc57ec76c23acd1ea0852d441e50d6a549d217da1",
-        "euro-office-euro-office_9.3.8-0_arm64.deb": "6b1eb3cfa0f35b31312b64cac4e56eea8c4cfce5d0349ce2888813fccfa08836",
-        "Euro-Office-DesktopEditors-9.3.8-0-windows-x64.zip": "abb6c881cd3ecc8e4bb4bb32e8b633dd11baf95bb285804ac318773959bd7a55",
-        "Euro-Office-DesktopEditors-9.3.8-0-windows-arm64.zip": "63140af2199c1cc94579540448c9fd41a1fe1c5f93e2b28388b313a08d6077d9",
-        "Euro-Office-DesktopEditors-9.3.8-0-macos-arm64.dmg": "a98cbc6927f7adb94697d9ed2c3a18695eab97a0da860d289f80715ce0e596b5",
+        "euro-office-euro-office-9.3.10-0-x86_64.tar.xz": "6a44983e7c27c8be40c9b6d7abe55baffa92fae80ffa27e37d83b03b04b322b6",
+        "euro-office-euro-office-9.3.10-0-aarch64.tar.xz": "3ef0dfd323c0a277e63e01546f55f23d93b7ec203e3606ed4c698f7af3c63d9f",
+        "euro-office-euro-office_9.3.10-0_amd64.deb": "dc335d7579d6d4a01c2b55e9abbcf14e29ab4810b1f857af8e57a4a2ee4aeb2b",
+        "euro-office-euro-office_9.3.10-0_arm64.deb": "ff425d1b02e4fb634e96501433806cefb0509adf166ea472cd84f389e7c91735",
+        "Euro-Office-DesktopEditors-9.3.10-0-windows-x64.zip": "770d0476aeb075ace4ae3aed200ce422192ee5cb84dc32ff2b0355db9b93a82a",
+        "Euro-Office-DesktopEditors-9.3.10-0-windows-arm64.zip": "40cd2c40ef87c301dcad686c43d4f1dbf7c1d4d178f0a43b39524c5a99f10157",
+        "Euro-Office-DesktopEditors-9.3.10-0-macos-arm64.dmg": "3d6537f7f0825f210654156c44e3acb133e5155f9968b93e8c0a97fc4f035f88",
     }
     if MAC:
         PACKAGE_URL = f"{RELEASE}/Euro-Office-DesktopEditors-{VERSION}-0-macos-arm64.dmg"
@@ -339,14 +344,20 @@ def fetch() -> None:
     if not APP.exists():
         archive = download(PACKAGE_URL)
         PKG.mkdir(exist_ok=True)
-        if MAC:
-            copy_app(archive)
-        elif WIN:
-            with zipfile.ZipFile(archive) as z:
-                z.extractall(APP)
-        else:
-            with tarfile.open(archive) as t:
-                t.extractall(PKG, filter="tar")
+        try:
+            if MAC:
+                copy_app(archive)
+            elif WIN:
+                with zipfile.ZipFile(archive) as z:
+                    z.extractall(APP)
+                no_updates()
+            else:
+                with tarfile.open(archive) as t:
+                    t.extractall(PKG, filter="tar")
+        except BaseException:
+            # Not half made, and not with its updater on, for the next run
+            shutil.rmtree(APP, ignore_errors=True)
+            raise
     print("fetched", SDKJS, WEBAPPS, "and", APP)
 
 
@@ -388,7 +399,29 @@ def copy_app(dmg: pathlib.Path) -> None:
     plist = APP / "Contents/Info.plist"
     for key in ("CFBundleName", "CFBundleDisplayName"):
         run("plutil", "-replace", key, "-string", APP_NAME, str(plist))
+    if EURO:
+        no_updates()
     sign()
+
+
+def no_updates() -> None:
+    """Turn off the updater Euro-Office has on Windows and Macs since 9.3.9:
+    it would put the official app, without the patches, over this one. Stops
+    when the updater is not as expected, so none is passed on by accident"""
+    if MAC:
+        # Without these two the app starts no updater and shows no menu item
+        for key in ("SUFeedURL", "SUPublicEDKey"):
+            run("plutil", "-remove", key, str(APP / "Contents/Info.plist"))
+        return
+    exe = APP / "editors.exe"
+    data = exe.read_bytes()
+    # With a key that is none, the app does not start WinSparkle; without the
+    # message updates:turn, About shows no button for it
+    for old, new in ((UPDATE_KEY, b"-" * len(UPDATE_KEY)), (b"updates:turn\0", b"updates:none\0")):
+        if data.count(old) != 1:
+            sys.exit(f"{exe} has {old!r} {data.count(old)} times, not once: look at its updater again")
+        data = data.replace(old, new)
+    exe.write_bytes(data)
 
 
 def ours_or_exit() -> None:

@@ -1,7 +1,7 @@
 # ja-office
 
 Euro-Office の文書エディターと表計算で、日本語の行の折り返し・縦書き・和暦・関数・漢数字・書体と、Markdown の開き方を直すパッチです。
-パッチを当てた Euro-Office 9.3.8(Linux 版、Windows 版、Mac 版)を、ja-office の名前で、[Releases](https://github.com/aiseed-dev/ja-office/releases) から
+パッチを当てた Euro-Office 9.3.10(Linux 版、Windows 版、Mac 版)を、ja-office の名前で、[Releases](https://github.com/aiseed-dev/ja-office/releases) から
 ダウンロードできます。
 同じパッチは、Euro-Office の元になった ONLYOFFICE にも当たります([参考: ONLYOFFICE に当てる](#参考-onlyoffice-に当てる))。
 Euro-Office と ONLYOFFICE(Ascensio System SIA)のどちらとも関係のない、独自の取り組みです。
@@ -11,19 +11,19 @@ Euro-Office と ONLYOFFICE(Ascensio System SIA)のどちらとも関係のない
 
 ## ダウンロード(Euro-Office)
 
-パッチを当てた Euro-Office 9.3.8 は、このリポジトリの [Releases](https://github.com/aiseed-dev/ja-office/releases) から
+パッチを当てた Euro-Office 9.3.10 は、このリポジトリの [Releases](https://github.com/aiseed-dev/ja-office/releases) から
 ダウンロードできます。組み立ては要りません。GitHub Actions(`.github/workflows/euro-office-release.yml`)が、
 公式の版にパッチを当てて作ります。
 
 | ファイル | 使う所 |
 |---|---|
-| `ja-office-9.3.8-linux-x86_64.flatpak`(`-linux-aarch64`) | Flatpak の使える Linux |
-| `ja-office_9.3.8-0+ja<日付>.<番号>_amd64.deb`(`_arm64.deb`) | Ubuntu、Debian |
-| `ja-office-9.3.8-linux-x86_64.tar.xz`(`-linux-aarch64`) | ほかの Linux |
-| `ja-office-9.3.8-windows-x64.zip`(`-windows-arm64`) | Windows |
-| `ja-office-9.3.8-macos-arm64.zip` | Mac(Apple シリコン) |
+| `ja-office-9.3.10-linux-x86_64.flatpak`(`-linux-aarch64`) | Flatpak の使える Linux |
+| `ja-office_9.3.10-0+ja<日付>.<番号>_amd64.deb`(`_arm64.deb`) | Ubuntu、Debian |
+| `ja-office-9.3.10-linux-x86_64.tar.xz`(`-linux-aarch64`) | ほかの Linux |
+| `ja-office-9.3.10-windows-x64.zip`(`-windows-arm64`) | Windows |
+| `ja-office-9.3.10-macos-arm64.zip` | Mac(Apple シリコン) |
 
-- Flatpak: `flatpak install --user ./ja-office-9.3.8-linux-x86_64.flatpak` で入れます。
+- Flatpak: `flatpak install --user ./ja-office-9.3.10-linux-x86_64.flatpak` で入れます。
   ファイルをダブルクリックして、「ソフトウェア」から入れることもできるはずです(試していません)。土台(org.freedesktop.Platform 26.08)は
   Flathub から入ります。公式の Euro-Office とは別のアプリとして入るので、両方を使えます。
   自動では新しい版になりません。新しい版は、新しいファイルを入れ直します。
@@ -39,6 +39,8 @@ Euro-Office と ONLYOFFICE(Ascensio System SIA)のどちらとも関係のない
   `%LOCALAPPDATA%\Programs\` に置き、`DesktopEditors.exe` のショートカットをスタートメニューに作ると使いやすくなります。
 - Mac: 展開した「Office (Euro-Office).app」を「アプリケーション」に入れます。この Mac 用の署名ではないので、
   初めの 1 回は、ターミナルで `xattr -dr com.apple.quarantine "/Applications/Office (Euro-Office).app"` を実行してから開きます。
+- 新しい版は、[Releases](https://github.com/aiseed-dev/ja-office/releases) から入れ直してください。
+  公式の版は 9.3.9 から、Windows と Mac で自動更新をします。ja-office では止めています(公式の版が入り、パッチがなくなるため)。
 - 確かめたのは、Linux(x86_64)の Flatpak と tar.xz、Windows(x64)の zip です。
   Windows の zip は、Windows 11(日本語)で、公開した 9.3.8 の物を開いて確かめました。
   .deb は、Debian 13 で入れられるかの試しだけをしました。Mac 版と、arm(aarch64、arm64)の版は、まだ実際の機械で動かしていません。
@@ -201,7 +203,7 @@ Markdown(.md)は、変換器が HTML を通して文書にします。そのと�
 
 ## 自分で組み立てる(Euro-Office)
 
-ダウンロードの代わりに、手元で公式の Euro-Office 9.3.8 にパッチを当てることもできます。
+ダウンロードの代わりに、手元で公式の Euro-Office 9.3.10 にパッチを当てることもできます。
 Linux(x86_64 と arm64)、Mac(Apple シリコン)、Windows(x64 と arm64)で使えます。
 Euro-Office の Mac 版は、Apple シリコン用だけです。
 
@@ -225,12 +227,12 @@ python3 build.py all
 このコマンドは、次のことを順に行います。
 
 1. Euro-Office のエディターのプログラム(sdkjs)、画面のプログラム(web-apps)、フォームの部品(sdkjs-forms)を、
-   Euro-Office 9.3.8 が使っている版で GitHub から取ってきます。
-2. 公式の Euro-Office 9.3.8 を GitHub から取ってきます。
-   - Linux: euro-office-euro-office-9.3.8-0-x86_64.tar.xz(約 480MB。arm64 は aarch64.tar.xz)を `work/euro-office/desktop/` に展開します。
-   - Mac: Euro-Office-DesktopEditors-9.3.8-0-macos-arm64.dmg(約 690MB)から、アプリを
+   Euro-Office 9.3.10 が使っている版で GitHub から取ってきます。
+2. 公式の Euro-Office 9.3.10 を GitHub から取ってきます。
+   - Linux: euro-office-euro-office-9.3.10-0-x86_64.tar.xz(約 480MB。arm64 は aarch64.tar.xz)を `work/euro-office/desktop/` に展開します。
+   - Mac: Euro-Office-DesktopEditors-9.3.10-0-macos-arm64.dmg(約 690MB)から、アプリを
      `~/Applications/Office (Euro-Office).app` に写します。
-   - Windows: Euro-Office-DesktopEditors-9.3.8-0-windows-x64.zip(約 770MB。arm64 は windows-arm64.zip)を
+   - Windows: Euro-Office-DesktopEditors-9.3.10-0-windows-x64.zip(約 770MB。arm64 は windows-arm64.zip)を
      `work\euro-office\desktop\Euro-Office\` に展開します。
 3. パッチを当てて、文書エディターと表計算のエディターと、文書エディターの画面を組み立てます。
    組み立てでは、npm の部品(約 115MB)を取ってきます。
@@ -272,6 +274,8 @@ Mac 版は、まだ実際の Mac で動かしていません。
 - Euro-Office 9.3.6 の Linux 版で、`tests/documents/` の文書を開き、直す前と後の画面を比べました。
   折り返し、禁則、セルとテキストボックスの縦書き、和暦、日本語の関数、日本語と英数字の間は、直した後の形になりました。
 - Euro-Office 9.3.8 では、Linux 版と Flatpak で、表計算の関数、禁則、Markdown の画面を確かめました。
+- Euro-Office 9.3.10 では、Linux 版で、`tests/documents/` の文書と Markdown の画面を確かめました。
+  Windows 版(x64)は、手元で作った物で、禁則の文書が正しく出ることと、公式版の自動更新が動かないことを確かめました。
 - sdkjs にもともとある組版の試験(段落・表・ハイフネーション・文字の組み立て・図の配置)を、node で回せるようにしました。
   パッチの前と後で、結果は同じです(ハイフネーションの 6 件は、パッチの前から落ちます)。足した日本語の試験は、パッチの前は落ち、後は通ります。
 - 表計算の表示形式と文字列の関数の試験も、node で回せます。和暦、日本語の関数、漢数字の試験を足しました。
@@ -347,7 +351,7 @@ Mac(Apple シリコンか Intel)、git、Python 3.12 以上、Node.js、ディ�
   Euro-Office の sdkjs では、変える所の近くのコメントがロシア語のことがあります。
   そこで `git am -C1` で当てます。前後の文脈が 1 行ずつ合えば当たります。
 - ONLYOFFICE 9.4.0 は、sdkjs を sdkjs の `build/build.py` で、web-apps を grunt で組み立てます。
-  Euro-Office 9.3.8 は、どちらも webpack で組み立てます。
+  Euro-Office 9.3.10 は、どちらも webpack で組み立てます。
 - Euro-Office の公式の文書エディターにはフォームの部品(sdkjs-forms)が入っているので、組み立てにも入れます。
 - ONLYOFFICE の Windows 版には対応していません。
 
@@ -369,7 +373,7 @@ Mac(Apple シリコンか Intel)、git、Python 3.12 以上、Node.js、ディ�
 
 ## English
 
-Patches for the document and spreadsheet editors of Euro-Office 9.3.8 that fix Japanese line breaking, vertical
+Patches for the document and spreadsheet editors of Euro-Office 9.3.10 that fix Japanese line breaking, vertical
 writing, dates in the Japanese era, Japanese text functions, Japanese numerals, the Japanese theme fonts and the way
 Markdown opens.
 Euro-Office with the patches can be downloaded, under the name ja-office, for Linux, Windows and a Mac. The same
@@ -378,7 +382,7 @@ or with Ascensio System SIA. The name was ja-office-fixes until November 2026.
 
 ### Download (Euro-Office)
 
-Euro-Office 9.3.8 with the patches can be downloaded from the
+Euro-Office 9.3.10 with the patches can be downloaded from the
 [Releases](https://github.com/aiseed-dev/ja-office/releases) of this repository, built from the official
 release by GitHub Actions (`.github/workflows/euro-office-release.yml`):
 
@@ -391,6 +395,9 @@ release by GitHub Actions (`.github/workflows/euro-office-release.yml`):
 - a `.zip` for Windows (run `DesktopEditors.exe`);
 - a `.zip` for a Mac with Apple silicon (move "Office (Euro-Office).app" to Applications and run
   `xattr -dr com.apple.quarantine "/Applications/Office (Euro-Office).app"` once).
+
+Get new versions from the Releases page: since 9.3.9 the official Windows and Mac apps update themselves, which
+is turned off here, as it would put the official app, without the patches, in place of ja-office.
 
 The x86_64 Flatpak and tar.xz were tried on Linux, the Windows x64 zip of 9.3.8 on Windows 11 (in Japanese), and
 the deb only in apt's simulation on Debian 13; the Mac and arm builds have not been run on real machines yet. They are not official Euro-Office builds;
@@ -449,7 +456,7 @@ whole section, ruby and keeping furigana, is not fixed here.
 
 ### Build it yourself (Euro-Office)
 
-`build.py` patches the official Euro-Office 9.3.8 on your machine,
+`build.py` patches the official Euro-Office 9.3.10 on your machine,
 on Linux (x86_64 and arm64), a Mac (Apple silicon) or Windows (x64 and arm64). You need git, Python 3.12 or later
 and Node.js (node, npm and npx).
 
@@ -459,16 +466,16 @@ cd ja-office
 python3 build.py all
 ```
 
-It fetches Euro-Office's sdkjs, web-apps and sdkjs-forms at the commits of the 9.3.8 release, the official
+It fetches Euro-Office's sdkjs, web-apps and sdkjs-forms at the commits of the 9.3.10 release, the official
 package and the npm packages of the builds (about 115 MB) into `work/euro-office/` (about 6 GB in all on
 Linux, and about 6 GB more for `package`), patches and builds the document and spreadsheet editors and the document editor's screen, and puts
 them into the app:
 
-- Linux: euro-office-euro-office-9.3.8-0-x86_64.tar.xz (about 480 MB) is unpacked, and
+- Linux: euro-office-euro-office-9.3.10-0-x86_64.tar.xz (about 480 MB) is unpacked, and
   "ja-office" is added to the menu and opens documents (docx, doc, odt, rtf) on a double-click.
-- Mac: the app of Euro-Office-DesktopEditors-9.3.8-0-macos-arm64.dmg (about 690 MB) is copied into
+- Mac: the app of Euro-Office-DesktopEditors-9.3.10-0-macos-arm64.dmg (about 690 MB) is copied into
   `~/Applications/Office (Euro-Office).app` and signed again for this Mac only, with the quarantine mark taken off.
-- Windows: Euro-Office-DesktopEditors-9.3.8-0-windows-x64.zip (about 770 MB) is unpacked into
+- Windows: Euro-Office-DesktopEditors-9.3.10-0-windows-x64.zip (about 770 MB) is unpacked into
   `work\euro-office\desktop\Euro-Office\`, and "ja-office" is added to the Start menu.
   Keep the repository near the root of a drive (`C:\src\ja-office`), as some paths are long.
 

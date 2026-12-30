@@ -62,7 +62,7 @@ def main() -> int:
     prof = vm.ps_ok(f"(Get-CimInstance Win32_UserProfile | Where-Object {{ $_.LocalPath -like "
                     f"'*\\{user.split(chr(92))[-1]}' }}).LocalPath").strip()
     # Where the README says to unpack the release zip
-    installed = prof + r"\AppData\Local\Programs\ja-office-9.3.8-windows-x64"
+    installed = prof + r"\AppData\Local\Programs\ja-office-9.3.10-windows-x64"
     vm.ps_ok(f"""New-Item -ItemType Directory -Force '{DIR}\\docs' | Out-Null
 if (-not (Test-Path '{APP}')) {{ robocopy '{installed}' '{APP}' /E /NFL /NDL /NJH /NJS | Out-Null }}
 Remove-Item '{APP}\\editors\\sdkjs\\word\\sdk-all.cache', '{APP}\\editors\\sdkjs\\word\\sdk-all.bin' -ErrorAction SilentlyContinue
