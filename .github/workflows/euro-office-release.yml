@@ -27,10 +27,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+        # euro-office-9.3.10-ja.1 is ja-office 9.3.10-ja.1, of Euro-Office 9.3.10
         run: |
+          name="${GITHUB_REF_NAME#euro-office-}"
+          version="${name%-ja.*}"
           gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 ||
-            gh release create "$GITHUB_REF_NAME" --draft --title "$GITHUB_REF_NAME" \
-              --notes "ja-office: Euro-Office 9.3.10 with the Japanese patches. Not an official Euro-Office build; see JA-OFFICE.txt in each download."
+            gh release create "$GITHUB_REF_NAME" --draft \
+              --title "ja-office ${name}（Euro-Office $version 日本語パッチ版）" \
+              --notes "Euro-Office $version に日本語のパッチを当てた ja-office です。Euro-Office の公式の版ではありません。くわしくは、各ファイルに入っている JA-OFFICE.txt をご覧ください。"
 
   package:
     needs: release
